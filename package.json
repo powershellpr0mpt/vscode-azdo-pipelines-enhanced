@@ -1,0 +1,133 @@
+{
+  "name": "vscode-azdo-pipelines-enhanced",
+  "displayName": "Azure DevOps Pipelines Enhanced",
+  "description": "Real-time Azure DevOps pipeline visibility in VS Code",
+  "version": "0.1.0",
+  "publisher": "psp-devops",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": ["Other"],
+  "activationEvents": [
+    "workspaceContains:**/azure-pipelines.yml",
+    "workspaceContains:**/.azuredevops/*.yml"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "azdo-pipelines",
+          "title": "Azure Pipelines",
+          "icon": "resources/azure-pipelines.svg"
+        }
+      ]
+    },
+    "views": {
+      "azdo-pipelines": [
+        {
+          "id": "azdo-pipelines.welcome",
+          "name": "Welcome",
+          "when": "!azdo-pipelines.signed-in || !azdo-pipelines.has-repos"
+        },
+        {
+          "id": "azdo-pipelines.pipelines",
+          "name": "Pipelines",
+          "when": "azdo-pipelines.signed-in && azdo-pipelines.has-repos"
+        },
+        {
+          "id": "azdo-pipelines.current-branch",
+          "name": "Current Branch",
+          "when": "azdo-pipelines.signed-in && azdo-pipelines.has-repos"
+        }
+      ]
+    },
+    "viewsWelcome": [
+      {
+        "view": "azdo-pipelines.welcome",
+        "contents": "Sign in to Azure DevOps to see your pipeline runs.\n[Sign In](command:azdo-pipelines.sign-in)",
+        "when": "!azdo-pipelines.signed-in"
+      },
+      {
+        "view": "azdo-pipelines.welcome",
+        "contents": "No Azure DevOps repositories detected in this workspace.\n\nOpen a folder containing a git repository with an Azure DevOps remote.",
+        "when": "azdo-pipelines.signed-in && !azdo-pipelines.has-repos"
+      }
+    ],
+    "commands": [
+      {
+        "command": "azdo-pipelines.sign-in",
+        "title": "Sign In to Azure DevOps",
+        "category": "Azure Pipelines"
+      },
+      {
+        "command": "azdo-pipelines.refresh",
+        "title": "Refresh",
+        "category": "Azure Pipelines",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "azdo-pipelines.open-in-browser",
+        "title": "Open in Browser",
+        "category": "Azure Pipelines",
+        "icon": "$(link-external)"
+      },
+      {
+        "command": "azdo-pipelines.open-log",
+        "title": "Open Log",
+        "category": "Azure Pipelines"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "azdo-pipelines.refresh",
+          "when": "view =~ /azdo-pipelines\\.(pipelines|current-branch)/",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "azdo-pipelines.open-in-browser",
+          "when": "viewItem =~ /^(pipeline|run)$/",
+          "group": "inline"
+        },
+        {
+          "command": "azdo-pipelines.open-in-browser",
+          "when": "viewItem =~ /^(pipeline|run)$/",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "azdo-pipelines.open-in-browser",
+          "when": "false"
+        },
+        {
+          "command": "azdo-pipelines.open-log",
+          "when": "false"
+        }
+      ]
+    }
+  },
+  "extensionDependencies": [
+    "vscode.git"
+  ],
+  "scripts": {
+    "build": "node esbuild.config.mjs",
+    "watch": "node esbuild.config.mjs --watch",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "package": "vsce package",
+    "lint": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "esbuild": "^0.20.0",
+    "typescript": "^5.3.0",
+    "vitest": "^1.2.0",
+    "@vscode/vsce": "^2.22.0"
+  }
+}

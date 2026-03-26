@@ -6,6 +6,7 @@ import type {
   AzdoBuild,
   AzdoBuildsResponse,
   AzdoTimeline,
+  AzdoGitRepository,
 } from "../api/types";
 import { buildTimelineTree, type TimelineNode } from "../model/types";
 
@@ -15,13 +16,34 @@ export class PipelineService {
   private buildsCache = new Map<string, AzdoBuild[]>();
   private timelineCache = new Map<number, { changeId: number; tree: TimelineNode[] }>();
   private pollingTimers: ReturnType<typeof setInterval>[] = [];
+  private resolvedRepoId: string | undefined;
 
   constructor(
     private readonly client: AzdoClient,
     private readonly project: string,
-    private readonly repositoryId: string
+    private readonly repoName: string
   ) {
     this.emitter.setMaxListeners(50);
+  }
+
+  async resolveRepositoryId(): Promise<string | undefined> {
+    if (this.resolvedRepoId) {
+      return this.resolvedRepoId;
+    }
+    try {
+      const proj = encodeURIComponent(this.project);
+      const repo = encodeURIComponent(this.repoName);
+      const result = await this.client.get<AzdoGitRepository>(
+        `${proj}/_apis/git/repositories/${repo}?api-version=7.1`
+      );
+      if (result) {
+        this.resolvedRepoId = result.id;
+        console.log(`[AzDO] Resolved repo "${this.repoName}" → ${result.id}`);
+      }
+    } catch (e) {
+      console.warn(`[AzDO] Could not resolve repo ID for "${this.repoName}", builds will not be filtered by repo`, e);
+    }
+    return this.resolvedRepoId;
   }
 
   async getPipelines(): Promise<AzdoPipelineRef[]> {
@@ -45,6 +67,9 @@ export class PipelineService {
   async getBuilds(definitionId?: number, branchName?: string, top: number = 20): Promise<AzdoBuild[]> {
     const proj = encodeURIComponent(this.project);
     let path = `${proj}/_apis/build/builds?api-version=7.1&$top=${top}`;
+    if (this.resolvedRepoId) {
+      path += `&repositoryId=${encodeURIComponent(this.resolvedRepoId)}&repositoryType=TfsGit`;
+    }
     if (definitionId !== undefined) {
       path += `&definitions=${definitionId}`;
     }

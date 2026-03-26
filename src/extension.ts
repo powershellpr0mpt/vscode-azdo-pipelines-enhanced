@@ -146,9 +146,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 
     for (const { service } of services.values()) {
       try {
+        await service.resolveRepositoryId();
         await service.getPipelines();
       } catch (e) {
-        console.error("[AzDO] Initial getPipelines failed:", e);
+        console.error("[AzDO] Initial setup failed:", e);
         // Don't start polling if initial fetch fails
         return;
       }

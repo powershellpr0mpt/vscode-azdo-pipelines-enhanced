@@ -54,3 +54,9 @@ export interface AzdoTimeline {
   lastChangedBy: string;
   lastChangedOn: string;
 }
+
+export interface AzdoGitRepository {
+  id: string;
+  name: string;
+  project: { id: string; name: string };
+}

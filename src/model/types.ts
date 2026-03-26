@@ -5,10 +5,12 @@ export interface TimelineNode {
   children: TimelineNode[];
 }
 
-const FILTERED_TYPES = new Set(["Checkpoint", "CheckpointApproval"]);
+function isFilteredType(type: string): boolean {
+  return type === "Checkpoint" || type === "CheckpointApproval" || type.startsWith("Checkpoint.");
+}
 
 export function buildTimelineTree(records: AzdoTimelineRecord[]): TimelineNode[] {
-  const filtered = records.filter((r) => !FILTERED_TYPES.has(r.type));
+  const filtered = records.filter((r) => !isFilteredType(r.type));
   const nodeMap = new Map<string, TimelineNode>();
 
   for (const record of filtered) {

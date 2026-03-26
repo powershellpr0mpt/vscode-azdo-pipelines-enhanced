@@ -51,7 +51,9 @@ export class CurrentBranchTreeDataProvider implements vscode.TreeDataProvider<Tr
     item.contextValue = element.contextValue;
 
     if (element.iconId) {
-      item.iconPath = new vscode.ThemeIcon(element.iconId);
+      item.iconPath = element.iconColor
+        ? new vscode.ThemeIcon(element.iconId, new vscode.ThemeColor(element.iconColor))
+        : new vscode.ThemeIcon(element.iconId);
     }
 
     if (element.command) {

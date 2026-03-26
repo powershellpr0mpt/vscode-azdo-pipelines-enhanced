@@ -9,6 +9,7 @@ export interface TreeNode {
   contextValue: string;
   collapsibleState: "collapsed" | "expanded" | "none";
   iconId?: string;
+  iconColor?: string;
   command?: {
     command: string;
     title: string;
@@ -22,44 +23,46 @@ export interface TreeNode {
   project?: string;
 }
 
-function getRunStatusIcon(status: string, result: string | undefined): string {
+interface IconInfo { id: string; color: string; }
+
+function getRunStatusIcon(status: string, result: string | undefined): IconInfo {
   if (status === "inProgress" || status === "cancelling") {
-    return "loading~spin";
+    return { id: "loading~spin", color: "charts.blue" };
   }
   if (status === "notStarted" || status === "postponed") {
-    return "watch";
+    return { id: "watch", color: "charts.foreground" };
   }
   if (status === "completed") {
     switch (result) {
-      case "succeeded": return "pass";
-      case "failed": return "error";
-      case "partiallySucceeded": return "warning";
-      case "canceled": return "circle-slash";
-      default: return "question";
+      case "succeeded": return { id: "pass", color: "testing.iconPassed" };
+      case "failed": return { id: "error", color: "testing.iconFailed" };
+      case "partiallySucceeded": return { id: "warning", color: "charts.yellow" };
+      case "canceled": return { id: "circle-slash", color: "charts.foreground" };
+      default: return { id: "question", color: "charts.foreground" };
     }
   }
-  return "question";
+  return { id: "question", color: "charts.foreground" };
 }
 
-function getTimelineStatusIcon(state: string, result: string | undefined): string {
+function getTimelineStatusIcon(state: string, result: string | undefined): IconInfo {
   if (state === "inProgress") {
-    return "loading~spin";
+    return { id: "loading~spin", color: "charts.blue" };
   }
   if (state === "pending") {
-    return "watch";
+    return { id: "watch", color: "charts.foreground" };
   }
   if (state === "completed") {
     switch (result) {
-      case "succeeded": return "pass";
-      case "failed": return "error";
-      case "succeededWithIssues": return "warning";
+      case "succeeded": return { id: "pass", color: "testing.iconPassed" };
+      case "failed": return { id: "error", color: "testing.iconFailed" };
+      case "succeededWithIssues": return { id: "warning", color: "charts.yellow" };
       case "canceled":
-      case "abandoned": return "circle-slash";
-      case "skipped": return "debug-step-over";
-      default: return "question";
+      case "abandoned": return { id: "circle-slash", color: "charts.foreground" };
+      case "skipped": return { id: "debug-step-over", color: "charts.foreground" };
+      default: return { id: "question", color: "charts.foreground" };
     }
   }
-  return "question";
+  return { id: "question", color: "charts.foreground" };
 }
 
 function formatDuration(startTime: string | undefined, finishTime: string | undefined): string {
@@ -136,7 +139,8 @@ export function createRunNode(build: AzdoBuild, org?: string, project?: string):
     tooltip: `${build.definition.name} #${build.buildNumber}\nBranch: ${branch}\nStatus: ${build.status}${build.result ? ` (${build.result})` : ""}\nRequested by: ${build.requestedFor.displayName}`,
     contextValue: "run",
     collapsibleState: build.status === "completed" ? "collapsed" : "expanded",
-    iconId: getRunStatusIcon(build.status, build.result),
+    iconId: getRunStatusIcon(build.status, build.result).id,
+    iconColor: getRunStatusIcon(build.status, build.result).color,
     build,
     buildId: build.id,
     org,
@@ -165,7 +169,8 @@ export function createTimelineNode(node: TimelineNode, buildId: number, org?: st
     description: duration || undefined,
     contextValue: timelineContextValue(record.type),
     collapsibleState: hasChildren ? "collapsed" : "none",
-    iconId: getTimelineStatusIcon(record.state, record.result),
+    iconId: getTimelineStatusIcon(record.state, record.result).id,
+    iconColor: getTimelineStatusIcon(record.state, record.result).color,
     timelineNode: node,
     buildId,
     org,

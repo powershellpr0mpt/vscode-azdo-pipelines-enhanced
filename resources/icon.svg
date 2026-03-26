@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#0078d4;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#005a9e;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <rect width="128" height="128" rx="20" ry="20" fill="url(#bg)"/>
+  <!-- Pipeline flow arrows -->
+  <g fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Top pipeline -->
+    <circle cx="30" cy="38" r="8" fill="#ffffff" fill-opacity="0.9"/>
+    <line x1="38" y1="38" x2="52" y2="38"/>
+    <circle cx="60" cy="38" r="8" fill="#ffffff" fill-opacity="0.7"/>
+    <line x1="68" y1="38" x2="82" y2="38"/>
+    <circle cx="90" cy="38" r="8" fill="#ffffff" fill-opacity="0.9"/>
+    <!-- Bottom pipeline -->
+    <circle cx="30" cy="90" r="8" fill="#ffffff" fill-opacity="0.9"/>
+    <line x1="38" y1="90" x2="52" y2="90"/>
+    <circle cx="60" cy="90" r="8" fill="#ffffff" fill-opacity="0.7"/>
+    <line x1="68" y1="90" x2="82" y2="90"/>
+    <circle cx="90" cy="90" r="8" fill="#ffffff" fill-opacity="0.9"/>
+    <!-- Connecting lines -->
+    <line x1="60" y1="46" x2="60" y2="82"/>
+    <!-- Play/run triangle in center -->
+    <polygon points="55,60 55,72 67,66" fill="#ffffff" stroke="none"/>
+  </g>
+</svg>

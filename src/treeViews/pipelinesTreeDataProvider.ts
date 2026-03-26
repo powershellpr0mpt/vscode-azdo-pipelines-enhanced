@@ -43,7 +43,9 @@ export class PipelinesTreeDataProvider implements vscode.TreeDataProvider<TreeNo
     item.contextValue = element.contextValue;
 
     if (element.iconId) {
-      item.iconPath = new vscode.ThemeIcon(element.iconId);
+      item.iconPath = element.iconColor
+        ? new vscode.ThemeIcon(element.iconId, new vscode.ThemeColor(element.iconColor))
+        : new vscode.ThemeIcon(element.iconId);
     }
 
     if (element.command) {

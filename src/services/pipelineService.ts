@@ -34,8 +34,11 @@ export class PipelineService {
       return this.pipelinesCache ?? [];
     }
 
+    const changed = JSON.stringify(this.pipelinesCache) !== JSON.stringify(response.value);
     this.pipelinesCache = response.value;
-    this.emitter.emit("change");
+    if (changed) {
+      this.emitter.emit("change");
+    }
     return response.value;
   }
 
@@ -56,8 +59,11 @@ export class PipelineService {
       return this.buildsCache.get(cacheKey) ?? [];
     }
 
+    const changed = JSON.stringify(this.buildsCache.get(cacheKey)) !== JSON.stringify(response.value);
     this.buildsCache.set(cacheKey, response.value);
-    this.emitter.emit("change");
+    if (changed) {
+      this.emitter.emit("change");
+    }
     return response.value;
   }
 

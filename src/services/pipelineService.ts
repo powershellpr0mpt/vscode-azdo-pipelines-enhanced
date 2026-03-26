@@ -41,7 +41,7 @@ export class PipelineService {
 
   async getBuilds(definitionId?: number, branchName?: string, top: number = 20): Promise<AzdoBuild[]> {
     const proj = encodeURIComponent(this.project);
-    let path = `${proj}/_apis/build/builds?repositoryId=${encodeURIComponent(this.repositoryId)}&repositoryType=TfsGit&api-version=7.1&$top=${top}`;
+    let path = `${proj}/_apis/build/builds?api-version=7.1&$top=${top}`;
     if (definitionId !== undefined) {
       path += `&definitions=${definitionId}`;
     }

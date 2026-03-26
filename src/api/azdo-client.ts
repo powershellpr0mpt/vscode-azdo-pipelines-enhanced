@@ -57,6 +57,52 @@ export class AzdoClient {
     return (await response.json()) as T;
   }
 
+  async post<T>(path: string, body: unknown): Promise<T> {
+    const url = this.baseUrl + path;
+    const token = await this.getToken();
+
+    const response = await this.fetchFn(url, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      console.error(`[AzDO] POST ${url} → ${response.status} ${response.statusText}\n${text}`);
+      throw new AzdoApiError(response.status, response.statusText, text);
+    }
+
+    return (await response.json()) as T;
+  }
+
+  async patch<T>(path: string, body: unknown): Promise<T> {
+    const url = this.baseUrl + path;
+    const token = await this.getToken();
+
+    const response = await this.fetchFn(url, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: "application/json",
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      const text = await response.text();
+      console.error(`[AzDO] PATCH ${url} → ${response.status} ${response.statusText}\n${text}`);
+      throw new AzdoApiError(response.status, response.statusText, text);
+    }
+
+    return (await response.json()) as T;
+  }
+
   async getText(path: string): Promise<string | undefined> {
     const url = this.baseUrl + path;
     const token = await this.getToken();

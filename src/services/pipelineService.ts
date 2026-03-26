@@ -94,6 +94,38 @@ export class PipelineService {
     );
   }
 
+  async triggerRun(pipelineId: number, branch?: string): Promise<AzdoBuild> {
+    const proj = encodeURIComponent(this.project);
+    const body: Record<string, unknown> = {};
+    if (branch) {
+      body.resources = { repositories: { self: { refName: `refs/heads/${branch}` } } };
+    }
+    const result = await this.client.post<AzdoBuild>(
+      `${proj}/_apis/pipelines/${pipelineId}/runs?api-version=7.1`,
+      body
+    );
+    this.emitter.emit("change");
+    return result;
+  }
+
+  async cancelRun(buildId: number): Promise<void> {
+    const proj = encodeURIComponent(this.project);
+    await this.client.patch(
+      `${proj}/_apis/build/builds/${buildId}?api-version=7.1`,
+      { status: "cancelling" }
+    );
+    this.emitter.emit("change");
+  }
+
+  async retryRun(buildId: number): Promise<void> {
+    const proj = encodeURIComponent(this.project);
+    await this.client.patch(
+      `${proj}/_apis/build/builds/${buildId}?retry=true&api-version=7.1`,
+      {}
+    );
+    this.emitter.emit("change");
+  }
+
   startPolling(activeRunIds: Set<number>): void {
     this.stopPolling();
 

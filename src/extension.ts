@@ -228,6 +228,70 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     })
   );
 
+  context.subscriptions.push(
+    vscode.commands.registerCommand("azdo-pipelines.trigger-run", async (node: { pipeline?: { id: number }; org?: string; project?: string }) => {
+      if (!node.pipeline || !node.org || !node.project) { return; }
+      const service = findService(node.org, node.project);
+      if (!service) { return; }
+
+      const branch = await vscode.window.showInputBox({
+        prompt: "Branch to run pipeline on (leave empty for default)",
+        placeHolder: "main",
+      });
+
+      try {
+        await service.triggerRun(node.pipeline.id, branch || undefined);
+        vscode.window.showInformationMessage(`Pipeline run triggered for ${node.pipeline.id}`);
+        pipelinesTree?.refresh();
+        currentBranchTree?.refresh();
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        vscode.window.showErrorMessage(`Failed to trigger run: ${msg}`);
+      }
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("azdo-pipelines.cancel-run", async (node: { build?: { id: number }; org?: string; project?: string }) => {
+      if (!node.build || !node.org || !node.project) { return; }
+      const service = findService(node.org, node.project);
+      if (!service) { return; }
+
+      const confirm = await vscode.window.showWarningMessage(
+        `Cancel run #${node.build.id}?`, { modal: true }, "Cancel Run"
+      );
+      if (confirm !== "Cancel Run") { return; }
+
+      try {
+        await service.cancelRun(node.build.id);
+        vscode.window.showInformationMessage(`Run #${node.build.id} cancelled`);
+        pipelinesTree?.refresh();
+        currentBranchTree?.refresh();
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        vscode.window.showErrorMessage(`Failed to cancel run: ${msg}`);
+      }
+    })
+  );
+
+  context.subscriptions.push(
+    vscode.commands.registerCommand("azdo-pipelines.rerun", async (node: { build?: { id: number }; org?: string; project?: string }) => {
+      if (!node.build || !node.org || !node.project) { return; }
+      const service = findService(node.org, node.project);
+      if (!service) { return; }
+
+      try {
+        await service.retryRun(node.build.id);
+        vscode.window.showInformationMessage(`Re-run triggered for #${node.build.id}`);
+        pipelinesTree?.refresh();
+        currentBranchTree?.refresh();
+      } catch (e: unknown) {
+        const msg = e instanceof Error ? e.message : String(e);
+        vscode.window.showErrorMessage(`Failed to re-run: ${msg}`);
+      }
+    })
+  );
+
   const session = await auth.getSession(true);
   if (session) {
     await vscode.commands.executeCommand("setContext", "azdo-pipelines.signed-in", true);

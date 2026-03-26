@@ -45,6 +45,7 @@ export class AzdoClient {
 
     if (!response.ok) {
       const body = await response.text();
+      console.error(`[AzDO] GET ${url} → ${response.status} ${response.statusText}\n${body}`);
       throw new AzdoApiError(response.status, response.statusText, body);
     }
 
@@ -73,6 +74,7 @@ export class AzdoClient {
 
     if (!response.ok) {
       const body = await response.text();
+      console.error(`[AzDO] GET ${url} → ${response.status} ${response.statusText}\n${body}`);
       throw new AzdoApiError(response.status, response.statusText, body);
     }
 

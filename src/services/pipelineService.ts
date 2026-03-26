@@ -20,7 +20,9 @@ export class PipelineService {
     private readonly client: AzdoClient,
     private readonly project: string,
     private readonly repositoryId: string
-  ) {}
+  ) {
+    this.emitter.setMaxListeners(50);
+  }
 
   async getPipelines(): Promise<AzdoPipelineRef[]> {
     const proj = encodeURIComponent(this.project);

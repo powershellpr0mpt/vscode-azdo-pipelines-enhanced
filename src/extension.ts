@@ -116,6 +116,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         continue;
       }
 
+      console.log(`[AzDO] Detected repo: org=${repoCtx.org}, project=${repoCtx.project}, repo=${repoCtx.repo}`);
       const client = new AzdoClient(repoCtx.org, () => auth.getToken());
       const service = new PipelineService(client, repoCtx.project, repoCtx.repo);
       services.set(key, { service, context: repoCtx });
@@ -144,7 +145,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
 
     for (const { service } of services.values()) {
-      await service.getPipelines().catch(() => {});
+      try {
+        await service.getPipelines();
+      } catch (e) {
+        console.error("[AzDO] Initial getPipelines failed:", e);
+        // Don't start polling if initial fetch fails
+        return;
+      }
     }
 
     for (const { service } of services.values()) {

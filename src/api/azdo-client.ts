@@ -14,6 +14,9 @@ type FetchFn = typeof globalThis.fetch;
 export class AzdoClient {
   private readonly baseUrl: string;
   private readonly etagCache = new Map<string, string>();
+  private rateLimitRemaining: number | undefined;
+  private rateLimitReset: number | undefined;
+  private retryAfterUntil: number | undefined;
 
   constructor(
     org: string,
@@ -21,6 +24,31 @@ export class AzdoClient {
     private readonly fetchFn: FetchFn = globalThis.fetch
   ) {
     this.baseUrl = `https://dev.azure.com/${encodeURIComponent(org)}/`;
+  }
+
+  isThrottled(): boolean {
+    if (this.retryAfterUntil && Date.now() < this.retryAfterUntil) {
+      return true;
+    }
+    if (this.rateLimitRemaining !== undefined && this.rateLimitRemaining < 10) {
+      return true;
+    }
+    return false;
+  }
+
+  private readRateLimitHeaders(response: Response): void {
+    const remaining = response.headers.get("X-RateLimit-Remaining");
+    if (remaining) {
+      this.rateLimitRemaining = parseInt(remaining, 10);
+    }
+    const reset = response.headers.get("X-RateLimit-Reset");
+    if (reset) {
+      this.rateLimitReset = parseInt(reset, 10) * 1000;
+    }
+    const retryAfter = response.headers.get("Retry-After");
+    if (retryAfter) {
+      this.retryAfterUntil = Date.now() + parseInt(retryAfter, 10) * 1000;
+    }
   }
 
   async get<T>(path: string): Promise<T | undefined> {
@@ -38,8 +66,17 @@ export class AzdoClient {
     }
 
     const response = await this.fetchFn(url, { headers });
+    this.readRateLimitHeaders(response);
 
     if (response.status === 304) {
+      return undefined;
+    }
+
+    if (response.status === 429) {
+      console.warn(`[AzDO] Rate limited on GET ${url}, backing off`);
+      if (!this.retryAfterUntil) {
+        this.retryAfterUntil = Date.now() + 30_000;
+      }
       return undefined;
     }
 
@@ -70,6 +107,7 @@ export class AzdoClient {
       },
       body: JSON.stringify(body),
     });
+    this.readRateLimitHeaders(response);
 
     if (!response.ok) {
       const text = await response.text();
@@ -93,6 +131,7 @@ export class AzdoClient {
       },
       body: JSON.stringify(body),
     });
+    this.readRateLimitHeaders(response);
 
     if (!response.ok) {
       const text = await response.text();
@@ -113,6 +152,7 @@ export class AzdoClient {
     };
 
     const response = await this.fetchFn(url, { headers });
+    this.readRateLimitHeaders(response);
 
     if (response.status === 304) {
       return undefined;

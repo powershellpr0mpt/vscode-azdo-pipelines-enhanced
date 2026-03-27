@@ -151,21 +151,65 @@ export class PipelineService {
     this.emitter.emit("change");
   }
 
-  startPolling(activeRunIds: Set<number>): void {
+  /**
+   * Smart polling loop:
+   * - Every 15s: fetch latest builds to detect new/changed runs
+   * - Every 5s: fetch timeline for any in-progress builds
+   * - Respects rate limits: skips polls when throttled
+   * - Tracks active builds automatically
+   */
+  startPolling(): void {
     this.stopPolling();
 
-    // Poll for new runs every 30s
-    const runsTimer = setInterval(() => {
-      this.getPipelines().catch(() => {});
-    }, 30_000);
-    this.pollingTimers.push(runsTimer);
+    // Poll builds every 15s
+    const buildsTimer = setInterval(async () => {
+      if (this.client.isThrottled()) {
+        console.log("[AzDO] Skipping builds poll — rate limited");
+        return;
+      }
+      try {
+        const pipelines = this.pipelinesCache ?? [];
+        for (const pipeline of pipelines) {
+          await this.getBuilds(pipeline.id);
+        }
+        // Also poll timelines for any in-progress builds
+        await this.pollActiveTimelines();
+      } catch {
+        // Silently ignore polling errors
+      }
+    }, 15_000);
+    this.pollingTimers.push(buildsTimer);
 
-    // Poll active runs every 2s
-    for (const buildId of activeRunIds) {
-      const timer = setInterval(() => {
-        this.getTimeline(buildId).catch(() => {});
-      }, 2_000);
-      this.pollingTimers.push(timer);
+    // Poll active timelines more frequently (every 5s)
+    const timelineTimer = setInterval(async () => {
+      if (this.client.isThrottled()) {
+        return;
+      }
+      try {
+        await this.pollActiveTimelines();
+      } catch {
+        // Silently ignore polling errors
+      }
+    }, 5_000);
+    this.pollingTimers.push(timelineTimer);
+  }
+
+  private async pollActiveTimelines(): Promise<void> {
+    // Find all in-progress builds across all cached build lists
+    const activeBuilds = new Set<number>();
+    for (const builds of this.buildsCache.values()) {
+      for (const build of builds) {
+        if (build.status === "inProgress" || build.status === "notStarted") {
+          activeBuilds.add(build.id);
+        }
+      }
+    }
+
+    for (const buildId of activeBuilds) {
+      if (this.client.isThrottled()) {
+        break;
+      }
+      await this.getTimeline(buildId);
     }
   }
 

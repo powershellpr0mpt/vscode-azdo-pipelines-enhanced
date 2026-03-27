@@ -156,7 +156,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     }
 
     for (const { service } of services.values()) {
-      service.startPolling(new Set());
+      service.startPolling();
     }
   }
 

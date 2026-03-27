@@ -1,3 +1,5 @@
+import { log } from "../log";
+
 export class AzdoApiError extends Error {
   constructor(
     public readonly status: number,
@@ -73,7 +75,7 @@ export class AzdoClient {
     }
 
     if (response.status === 429) {
-      console.warn(`[AzDO] Rate limited on GET ${url}, backing off`);
+      log().warn(`Rate limited on GET ${url}, backing off`);
       if (!this.retryAfterUntil) {
         this.retryAfterUntil = Date.now() + 30_000;
       }
@@ -82,7 +84,7 @@ export class AzdoClient {
 
     if (!response.ok) {
       const body = await response.text();
-      console.error(`[AzDO] GET ${url} → ${response.status} ${response.statusText}\n${body}`);
+      log().error(`GET ${url} → ${response.status} ${response.statusText}\n${body}`);
       throw new AzdoApiError(response.status, response.statusText, body);
     }
 
@@ -111,7 +113,7 @@ export class AzdoClient {
 
     if (!response.ok) {
       const text = await response.text();
-      console.error(`[AzDO] POST ${url} → ${response.status} ${response.statusText}\n${text}`);
+      log().error(`POST ${url} → ${response.status} ${response.statusText}\n${text}`);
       throw new AzdoApiError(response.status, response.statusText, text);
     }
 
@@ -135,7 +137,7 @@ export class AzdoClient {
 
     if (!response.ok) {
       const text = await response.text();
-      console.error(`[AzDO] PATCH ${url} → ${response.status} ${response.statusText}\n${text}`);
+      log().error(`PATCH ${url} → ${response.status} ${response.statusText}\n${text}`);
       throw new AzdoApiError(response.status, response.statusText, text);
     }
 
@@ -160,7 +162,7 @@ export class AzdoClient {
 
     if (!response.ok) {
       const body = await response.text();
-      console.error(`[AzDO] GET ${url} → ${response.status} ${response.statusText}\n${body}`);
+      log().error(`GET ${url} → ${response.status} ${response.statusText}\n${body}`);
       throw new AzdoApiError(response.status, response.statusText, body);
     }
 

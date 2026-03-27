@@ -9,6 +9,7 @@ import type {
   AzdoGitRepository,
 } from "../api/types";
 import { buildTimelineTree, type TimelineNode } from "../model/types";
+import { log } from "../log";
 
 export class PipelineService {
   private readonly emitter = new EventEmitter();
@@ -38,10 +39,10 @@ export class PipelineService {
       );
       if (result) {
         this.resolvedRepoId = result.id;
-        console.log(`[AzDO] Resolved repo "${this.repoName}" → ${result.id}`);
+        log().info(`Resolved repo "${this.repoName}" → ${result.id}`);
       }
     } catch (e) {
-      console.warn(`[AzDO] Could not resolve repo ID for "${this.repoName}", builds will not be filtered by repo`, e);
+      log().warn(`Could not resolve repo ID for "${this.repoName}", builds will not be filtered by repo`);
     }
     return this.resolvedRepoId;
   }
@@ -164,7 +165,7 @@ export class PipelineService {
     // Poll builds every 15s
     const buildsTimer = setInterval(async () => {
       if (this.client.isThrottled()) {
-        console.log("[AzDO] Skipping builds poll — rate limited");
+        log().debug("Skipping builds poll — rate limited");
         return;
       }
       try {

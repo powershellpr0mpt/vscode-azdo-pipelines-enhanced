@@ -34,6 +34,10 @@ interface GitRepository {
 }
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
+  const { initLog } = await import("./log");
+  const log = initLog(context);
+  log.info("Azure DevOps Pipelines Enhanced activating...");
+
   const auth = new AzdoAuthService();
   const services = new Map<string, { service: PipelineService; context: AzdoRepoContext }>();
   let pipelinesTree: PipelinesTreeDataProvider | undefined;
@@ -116,7 +120,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         continue;
       }
 
-      console.log(`[AzDO] Detected repo: org=${repoCtx.org}, project=${repoCtx.project}, repo=${repoCtx.repo}`);
+      log.info(`Detected repo: org=${repoCtx.org}, project=${repoCtx.project}, repo=${repoCtx.repo}`);
       const client = new AzdoClient(repoCtx.org, () => auth.getToken());
       const service = new PipelineService(client, repoCtx.project, repoCtx.repo);
       services.set(key, { service, context: repoCtx });
@@ -149,7 +153,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         await service.resolveRepositoryId();
         await service.getPipelines();
       } catch (e) {
-        console.error("[AzDO] Initial setup failed:", e);
+        log.error("Initial setup failed:", e instanceof Error ? e.message : String(e));
         // Don't start polling if initial fetch fails
         return;
       }

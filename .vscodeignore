@@ -6,5 +6,4 @@ tsconfig.json
 vitest.config.ts
 esbuild.config.mjs
 docs/**
-resources/*.svg
 .github/**

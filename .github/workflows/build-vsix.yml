@@ -34,11 +34,6 @@ jobs:
           npm version ${{ inputs.version_bump }} --no-git-tag-version
           echo "VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_ENV
 
-      - name: Convert icon SVG to PNG
-        run: |
-          sudo apt-get install -y librsvg2-bin
-          rsvg-convert -w 128 -h 128 resources/icon.svg -o resources/icon.png
-
       - run: npm test
 
       - run: npm run build
@@ -55,6 +50,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add package.json resources/icon.png
+          git add package.json
           git commit -m "chore: bump version to ${{ env.VERSION }}"
           git push

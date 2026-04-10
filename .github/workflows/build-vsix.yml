@@ -1,0 +1,114 @@
+name: Build VSIX
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_bump:
+        description: "Version bump type (leave empty for auto-detect from commits)"
+        required: false
+        type: choice
+        options:
+          - ""
+          - patch
+          - minor
+          - major
+  push:
+    branches: [main]
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+      - "resources/screenshots/**"
+      - "LICENSE"
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/PULL_REQUEST_TEMPLATE.md"
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    # Skip builds triggered by the automated version bump
+    if: github.actor != 'github-actions[bot]'
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Determine version bump
+        id: bump
+        env:
+          MANUAL_BUMP: ${{ inputs.version_bump }}
+        run: |
+          if [ -n "$MANUAL_BUMP" ]; then
+            echo "type=$MANUAL_BUMP" >> "$GITHUB_OUTPUT"
+            echo "Bump type: $MANUAL_BUMP (manual override)"
+          else
+            LAST_TAG=$(git describe --tags --abbrev=0 2>/dev/null || echo "")
+            if [ -n "$LAST_TAG" ]; then
+              COMMITS=$(git log "$LAST_TAG"..HEAD --pretty=format:"%s")
+            else
+              COMMITS=$(git log --pretty=format:"%s" -20)
+            fi
+
+            if echo "$COMMITS" | grep -qi "BREAKING CHANGE"; then
+              echo "type=major" >> "$GITHUB_OUTPUT"
+              echo "Bump type: major (BREAKING CHANGE found)"
+            elif echo "$COMMITS" | grep -q "^feat"; then
+              echo "type=minor" >> "$GITHUB_OUTPUT"
+              echo "Bump type: minor (feat: commit found)"
+            elif echo "$COMMITS" | grep -qE "^(fix|chore|ci|docs|test|refactor)"; then
+              echo "type=patch" >> "$GITHUB_OUTPUT"
+              echo "Bump type: patch (fix/chore/etc commit found)"
+            else
+              echo "type=" >> "$GITHUB_OUTPUT"
+              echo "Bump type: none (no conventional commits found)"
+            fi
+          fi
+
+      - name: Bump version
+        if: steps.bump.outputs.type != ''
+        run: |
+          npm version ${{ steps.bump.outputs.type }} --no-git-tag-version
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+      - run: npm test
+
+      - run: npm run build
+
+      - run: npx @vscode/vsce package --no-dependencies
+
+      - uses: actions/upload-artifact@v5
+        with:
+          name: vsix
+          path: "*.vsix"
+
+      - name: Commit and tag version bump
+        if: steps.bump.outputs.type != ''
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add package.json package-lock.json
+          git commit -m "chore: bump version to ${VERSION}"
+          git tag "v${VERSION}"
+          git push
+          git push --tags
+
+      - name: Create GitHub Release
+        if: steps.bump.outputs.type != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VSIX_FILE=$(ls *.vsix)
+          gh release create "v${VERSION}" "$VSIX_FILE" \
+            --title "v${VERSION}" \
+            --generate-notes

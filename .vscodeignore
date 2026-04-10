@@ -2,7 +2,15 @@ src/**
 test/**
 node_modules/**
 .vscode/**
+.gitignore
 tsconfig.json
 vitest.config.ts
 esbuild.config.mjs
 docs/**
+.github/**
+dist/**/*.map
+resources/icon2.png
+resources/icon3.png
+package-lock.json
+CONTRIBUTING.md
+SECURITY.md

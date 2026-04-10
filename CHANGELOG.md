@@ -1,0 +1,39 @@
+# Changelog
+
+All notable changes to the Azure DevOps Pipelines Enhanced extension will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [1.0.0] - 2026-04-10
+
+### Features
+
+- **Pipeline tree view** showing all YAML pipelines with expandable run history (stages, jobs, tasks)
+- **Current branch view** filtering runs to the active editor's branch, following folder switches in multi-folder workspaces
+- **Status bar indicator** with always-visible pipeline status (spinning for running, green/red/yellow for results)
+- **Desktop notifications** when builds on the current branch complete, with "Open in Browser" action
+- **Trigger, cancel, and re-run** pipeline actions via context menus and inline buttons
+- **Log viewing** with ANSI color support, collapsible sections, and breadcrumb navigation
+- **Multi-remote support** detecting all Azure DevOps remotes with an organization picker
+- **Organization selection persistence** per workspace (remembered across sessions)
+- **"Select Organization" command** to re-open the org picker anytime via the command palette
+- **Multi-account support** with "Try Different Account" button for switching between Microsoft accounts
+- **Zero-config setup** auto-detecting Azure DevOps org/project from git remote URLs
+- **Live polling** with 15s build refresh and 5s timeline refresh for in-progress builds
+- **Rate limit awareness** with proactive throttling, `Retry-After` support, and automatic backoff
+- **Output channel logging** for diagnostics (Terminal > Output > "Azure Pipelines")
+- **Auto version bumping** in CI based on conventional commit messages
+- **GitHub Releases** with .vsix artifacts attached to each release
+
+### Security
+
+- URL validation before opening external links (only `dev.azure.com` and `*.visualstudio.com`)
+- Codicon sanitization of untrusted API text in status bar and notifications
+- Error body truncation (500 chars) in logs and error objects
+- 30-second request timeouts on all API calls
+- Cache eviction on all caches (ETag: 200, timeline: 50, builds: 100, logs: 20, decorations: 100, notifications: 100)
+- Branch name validation with regex allowlist
+- parseInt validation with isFinite check in log URI decoding
+- Auto re-authentication on 401 responses
+- CI pipeline skip guard using actor identity check

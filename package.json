@@ -2,13 +2,37 @@
   "name": "vscode-azdo-pipelines-enhanced",
   "displayName": "Azure DevOps Pipelines Enhanced",
   "description": "Real-time Azure DevOps pipeline visibility in VS Code",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "publisher": "psp-devops",
   "license": "MIT",
+  "icon": "resources/icon.png",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/powershellpr0mpt/vscode-azdo-pipelines-enhanced.git"
+  },
+  "homepage": "https://github.com/powershellpr0mpt/vscode-azdo-pipelines-enhanced#readme",
+  "bugs": {
+    "url": "https://github.com/powershellpr0mpt/vscode-azdo-pipelines-enhanced/issues"
+  },
+  "keywords": [
+    "azure devops",
+    "pipelines",
+    "ci/cd",
+    "builds",
+    "azure",
+    "devops"
+  ],
+  "galleryBanner": {
+    "color": "#0078d4",
+    "theme": "dark"
+  },
   "engines": {
     "vscode": "^1.85.0"
   },
-  "categories": ["Other"],
+  "categories": [
+    "SCM Providers",
+    "Other"
+  ],
   "activationEvents": [
     "workspaceContains:**/azure-pipelines.yml",
     "workspaceContains:**/.azuredevops/*.yml"
@@ -62,6 +86,11 @@
         "category": "Azure Pipelines"
       },
       {
+        "command": "azdo-pipelines.select-org",
+        "title": "Select Organization",
+        "category": "Azure Pipelines"
+      },
+      {
         "command": "azdo-pipelines.refresh",
         "title": "Refresh",
         "category": "Azure Pipelines",
@@ -77,6 +106,24 @@
         "command": "azdo-pipelines.open-log",
         "title": "Open Log",
         "category": "Azure Pipelines"
+      },
+      {
+        "command": "azdo-pipelines.trigger-run",
+        "title": "Trigger Run",
+        "category": "Azure Pipelines",
+        "icon": "$(play)"
+      },
+      {
+        "command": "azdo-pipelines.cancel-run",
+        "title": "Cancel Run",
+        "category": "Azure Pipelines",
+        "icon": "$(debug-stop)"
+      },
+      {
+        "command": "azdo-pipelines.rerun",
+        "title": "Re-run",
+        "category": "Azure Pipelines",
+        "icon": "$(debug-restart)"
       }
     ],
     "menus": {
@@ -89,14 +136,39 @@
       ],
       "view/item/context": [
         {
-          "command": "azdo-pipelines.open-in-browser",
-          "when": "viewItem =~ /^(pipeline|run)$/",
+          "command": "azdo-pipelines.trigger-run",
+          "when": "viewItem == pipeline",
+          "group": "inline"
+        },
+        {
+          "command": "azdo-pipelines.cancel-run",
+          "when": "viewItem == run",
           "group": "inline"
         },
         {
           "command": "azdo-pipelines.open-in-browser",
           "when": "viewItem =~ /^(pipeline|run)$/",
-          "group": "navigation"
+          "group": "inline"
+        },
+        {
+          "command": "azdo-pipelines.trigger-run",
+          "when": "viewItem == pipeline",
+          "group": "navigation@1"
+        },
+        {
+          "command": "azdo-pipelines.open-in-browser",
+          "when": "viewItem =~ /^(pipeline|run)$/",
+          "group": "navigation@2"
+        },
+        {
+          "command": "azdo-pipelines.cancel-run",
+          "when": "viewItem == run",
+          "group": "navigation@3"
+        },
+        {
+          "command": "azdo-pipelines.rerun",
+          "when": "viewItem == run",
+          "group": "navigation@4"
         }
       ],
       "commandPalette": [
@@ -106,6 +178,18 @@
         },
         {
           "command": "azdo-pipelines.open-log",
+          "when": "false"
+        },
+        {
+          "command": "azdo-pipelines.trigger-run",
+          "when": "false"
+        },
+        {
+          "command": "azdo-pipelines.cancel-run",
+          "when": "false"
+        },
+        {
+          "command": "azdo-pipelines.rerun",
           "when": "false"
         }
       ]

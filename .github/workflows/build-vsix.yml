@@ -112,3 +112,11 @@ jobs:
           gh release create "v${VERSION}" "$VSIX_FILE" \
             --title "v${VERSION}" \
             --generate-notes
+
+      - name: Publish to VS Marketplace
+        if: steps.bump.outputs.type != ''
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+        run: |
+          VSIX_FILE=$(ls *.vsix)
+          npx @vscode/vsce publish --packagePath "$VSIX_FILE" --no-dependencies

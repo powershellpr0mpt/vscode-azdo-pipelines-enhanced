@@ -5,6 +5,16 @@ All notable changes to the Azure DevOps Pipelines Enhanced extension will be doc
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **Sign-in now always shows the account picker.** Previously VS Code could silently reuse an existing Microsoft session, so an account without access to the organization got "stuck" with repeated `401 Unauthorized` (`TF400813`) errors and no prompt. Sign-in now uses `forceNewSession` to reliably surface the account picker.
+
+### Added
+
+- **"Sign Out of Azure DevOps" command** to disconnect the current account, stop polling, and reset the views — the next sign-in lets you choose a different account.
+
 ## [1.0.0] - 2026-04-10
 
 ### Features

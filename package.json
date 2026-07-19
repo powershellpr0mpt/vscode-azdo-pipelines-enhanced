@@ -86,6 +86,11 @@
         "category": "Azure Pipelines"
       },
       {
+        "command": "azdo-pipelines.sign-out",
+        "title": "Sign Out of Azure DevOps",
+        "category": "Azure Pipelines"
+      },
+      {
         "command": "azdo-pipelines.select-org",
         "title": "Select Organization",
         "category": "Azure Pipelines"
@@ -172,6 +177,10 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "azdo-pipelines.sign-out",
+          "when": "azdo-pipelines.signed-in"
+        },
         {
           "command": "azdo-pipelines.open-in-browser",
           "when": "false"

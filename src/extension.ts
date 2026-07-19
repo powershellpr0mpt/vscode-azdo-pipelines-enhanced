@@ -79,6 +79,34 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     })
   );
 
+  context.subscriptions.push(
+    vscode.commands.registerCommand("azdo-pipelines.sign-out", async () => {
+      initializingOrFailed = false;
+      await auth.signOut();
+
+      // Tear down all per-org services and stop polling.
+      for (const { service } of services.values()) {
+        service.dispose();
+      }
+      services.clear();
+
+      await vscode.commands.executeCommand("setContext", "azdo-pipelines.signed-in", false);
+      await vscode.commands.executeCommand("setContext", "azdo-pipelines.has-repos", false);
+      statusBar.reset();
+      pipelinesTree.refresh();
+      currentBranchTree.refresh();
+
+      vscode.window.showInformationMessage(
+        "Azure Pipelines: signed out. Use \"Sign In to Azure DevOps\" to connect with a different account.",
+        "Sign In to Azure DevOps"
+      ).then((action) => {
+        if (action === "Sign In to Azure DevOps") {
+          vscode.commands.executeCommand("azdo-pipelines.sign-in");
+        }
+      });
+    })
+  );
+
   // Session changes are handled explicitly by the sign-in command,
   // not reactively via onDidChangeSession (which caused 401 loops)
 

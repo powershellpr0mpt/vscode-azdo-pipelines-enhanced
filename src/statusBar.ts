@@ -79,6 +79,10 @@ export class PipelineStatusBar {
     this.item.backgroundColor = undefined;
   }
 
+  reset(): void {
+    this.setIdle();
+  }
+
   dispose(): void {
     this.item.dispose();
   }

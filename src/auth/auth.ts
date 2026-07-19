@@ -38,21 +38,22 @@ export class AzdoAuthService {
   }
 
   /**
-   * Interactive sign-in. Shows account picker so the user can choose
-   * which Microsoft account to use.
+   * Interactive sign-in. Forces VS Code to show the Microsoft account
+   * picker so the user can choose (or add) the account that has access
+   * to the target Azure DevOps organization.
    *
-   * VS Code's forceNewSession doesn't reliably show an account picker —
-   * it often just refreshes the existing session. So we first try
-   * clearSessionPreference (available in newer VS Code), then fall back
-   * to forceNewSession with a clear message.
+   * `forceNewSession` is what reliably surfaces the account picker —
+   * `clearSessionPreference` alone only resets the remembered choice and
+   * VS Code will still silently reuse an existing session when one exists,
+   * which is why a wrong/unauthorized account can get "stuck" with no prompt.
    */
   async signIn(): Promise<vscode.AuthenticationSession | undefined> {
     try {
-      // Clear any cached session preference so VS Code asks again
+      // Drop any cached session and force a fresh account picker.
       this.session = undefined;
       this.session = await vscode.authentication.getSession("microsoft", SCOPES, {
         clearSessionPreference: true,
-        createIfNone: true,
+        forceNewSession: true,
       });
       if (this.session) {
         this.log.info(`Signed in as: ${this.session.account.label} (${this.session.account.id})`);
@@ -62,6 +63,18 @@ export class AzdoAuthService {
       this.session = undefined;
       return undefined;
     }
+  }
+
+  /**
+   * Clear the extension's cached session so the next call re-authenticates.
+   *
+   * VS Code does not expose an API to remove the underlying Microsoft
+   * account session (that lives in the Accounts menu), so this drops our
+   * reference and lets the next `signIn()` force a fresh account picker.
+   */
+  async signOut(): Promise<void> {
+    this.log.info(`Signing out${this.session ? ` (${this.session.account.label})` : ""}`);
+    this.session = undefined;
   }
 
   async getSession(): Promise<vscode.AuthenticationSession | undefined> {

@@ -109,7 +109,8 @@ Supported remote URL formats:
 
 | Command | Description |
 |---|---|
-| `Azure Pipelines: Sign In to Azure DevOps` | Authenticate with your Microsoft account |
+| `Azure Pipelines: Sign In to Azure DevOps` | Authenticate with your Microsoft account (always shows the account picker so you can choose or add an account) |
+| `Azure Pipelines: Sign Out of Azure DevOps` | Disconnect the current account and stop polling. The next sign-in lets you pick a different account |
 | `Azure Pipelines: Select Organization` | Re-open the org picker (useful if you dismissed it or want to switch orgs) |
 | `Azure Pipelines: Refresh` | Manually refresh pipeline data |
 
@@ -126,7 +127,8 @@ Additional commands are available via right-click context menus on pipeline and 
 ### Authentication issues
 
 The extension uses VS Code's built-in Microsoft authentication provider. If you encounter issues:
-- Click **"Switch Account"** on the error notification to sign in with a different Microsoft account
+- **Getting a `401 Unauthorized` / `TF400813 ... is not authorized`?** VS Code silently signed you in with an account that lacks access to the organization. Run **"Azure Pipelines: Sign Out of Azure DevOps"**, then **"Azure Pipelines: Sign In to Azure DevOps"** — sign-in now always shows the account picker so you can select (or add) the correct account.
+- Click **"Try Different Account"** on the error notification to re-run sign-in with a fresh account picker
 - Use the command palette: **"Azure Pipelines: Sign In to Azure DevOps"** — this forces a fresh account picker even if a session exists
 - If you have multiple remotes on different Entra ID tenants, ensure you're signed in with the account that has access to the selected organization
 - You can also sign out via the **Accounts** menu in the VS Code status bar and sign in again

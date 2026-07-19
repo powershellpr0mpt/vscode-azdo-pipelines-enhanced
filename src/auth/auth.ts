@@ -33,7 +33,7 @@ export class AzdoAuthService {
   }
 
   clearSession(): void {
-    this.log.info(`Clearing cached auth session${this.session ? ` (was: ${this.session.label ?? this.session.account.label})` : ""}`);
+    this.log.info(`Clearing cached auth session${this.session ? ` (was: ${this.session.account.label})` : ""}`);
     this.session = undefined;
   }
 

@@ -2,7 +2,7 @@
 
 Real-time Azure DevOps pipeline visibility directly in VS Code. Monitor your pipeline runs, explore stage/job/task hierarchies, and manage builds without leaving your editor.
 
-![VS Code Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/psp-devops.vscode-azdo-pipelines-enhanced)
+![VS Code Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/robertprust.vscode-azdo-pipelines-enhanced)
 ![License](https://img.shields.io/github/license/powershellpr0mpt/vscode-azdo-pipelines-enhanced)
 
 ## Features

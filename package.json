@@ -3,7 +3,7 @@
   "displayName": "Azure DevOps Pipelines Enhanced",
   "description": "Real-time Azure DevOps pipeline visibility in VS Code",
   "version": "1.0.0",
-  "publisher": "psp-devops",
+  "publisher": "robertprust",
   "license": "MIT",
   "icon": "resources/icon.png",
   "repository": {

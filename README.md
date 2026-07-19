@@ -5,6 +5,25 @@ Real-time Azure DevOps pipeline visibility directly in VS Code. Monitor your pip
 ![VS Code Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/robertprust.vscode-azdo-pipelines-enhanced)
 ![License](https://img.shields.io/github/license/powershellpr0mpt/vscode-azdo-pipelines-enhanced)
 
+## Screenshots
+
+> Replace these placeholders with real captures saved under `resources/screenshots/` using the exact file names below.
+
+### Pipeline tree view
+![Pipeline tree view](resources/screenshots/pipeline-tree-view.png)
+
+### Current branch view
+![Current branch view](resources/screenshots/current-branch-view.png)
+
+### Status bar indicator
+![Status bar indicator](resources/screenshots/status-bar.png)
+
+### Desktop notification
+![Desktop notification](resources/screenshots/notification.png)
+
+### Log viewing
+![Log viewing](resources/screenshots/log-view.png)
+
 ## Features
 
 ### Pipeline Tree View
@@ -53,7 +72,7 @@ Pipeline status refreshes automatically:
 
 ### Log Viewing
 
-Click any task step to open its log directly in a VS Code editor tab with ANSI color support, collapsible sections, and breadcrumb navigation.
+Click any task step to open its log directly in a VS Code editor tab with basic ANSI color support, collapsible sections, and breadcrumb navigation.
 
 ### Multi-Remote Support
 

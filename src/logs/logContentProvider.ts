@@ -1,5 +1,6 @@
 import * as vscode from "vscode";
 import type { PipelineService } from "../services/pipelineService";
+import { stripCommandMarkers } from "./logParser";
 
 export const LOG_URI_SCHEME = "azdo-pipeline-log";
 
@@ -42,8 +43,9 @@ export class LogContentProvider implements vscode.TextDocumentContentProvider {
       return "Log not available.";
     }
 
-    // Strip ANSI escape codes from text content — decorations are applied separately
-    return content.replace(/\x1b\[[0-9;]*m/g, "");
+    // Strip ANSI escape codes and Azure DevOps "##[...]" command markers from the
+    // text content — colouring for both is applied separately via decorations.
+    return stripCommandMarkers(content.replace(/\x1b\[[0-9;]*m/g, ""));
   }
 
   dispose(): void {

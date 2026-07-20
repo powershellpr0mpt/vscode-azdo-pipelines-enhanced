@@ -2,8 +2,26 @@
 
 Real-time Azure DevOps pipeline visibility directly in VS Code. Monitor your pipeline runs, explore stage/job/task hierarchies, and manage builds without leaving your editor.
 
-![VS Code Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/psp-devops.vscode-azdo-pipelines-enhanced)
+![VS Code Marketplace Version](https://img.shields.io/visual-studio-marketplace/v/robertprust.vscode-azdo-pipelines-enhanced)
 ![License](https://img.shields.io/github/license/powershellpr0mpt/vscode-azdo-pipelines-enhanced)
+
+## Screenshots
+
+### Pipeline tree view
+![Pipeline tree view](resources/screenshots/pipeline-tree-view.png)
+
+### Log viewing
+![Log viewing](resources/screenshots/log-view.png)
+
+### Pipeline actions
+Trigger, cancel, re-run, or open a run in the browser from the right-click menu:
+
+![Trigger a run](resources/screenshots/right-click-trigger-run.png)
+
+![Cancel a run](resources/screenshots/right-click-cancel-run.png)
+
+### Status bar indicator
+![Status bar indicator](resources/screenshots/status-bar.png)
 
 ## Features
 
@@ -53,7 +71,7 @@ Pipeline status refreshes automatically:
 
 ### Log Viewing
 
-Click any task step to open its log directly in a VS Code editor tab with ANSI color support, collapsible sections, and breadcrumb navigation.
+Click any task step to open its log directly in a VS Code editor tab. Azure DevOps `##[section]`, `##[command]`, `##[warning]`, and `##[error]` markers are color-coded. When a log contains `##[group]`/`##[endgroup]` markers, those blocks become collapsible sections and their headers populate the breadcrumb navigation — note that most per-step logs contain no groups, so folding only appears for steps that emit them (e.g. some setup/checkout tasks).
 
 ### Multi-Remote Support
 
@@ -90,7 +108,8 @@ Supported remote URL formats:
 
 | Command | Description |
 |---|---|
-| `Azure Pipelines: Sign In to Azure DevOps` | Authenticate with your Microsoft account |
+| `Azure Pipelines: Sign In to Azure DevOps` | Authenticate with your Microsoft account (always shows the account picker so you can choose or add an account) |
+| `Azure Pipelines: Sign Out of Azure DevOps` | Disconnect the current account and stop polling. The next sign-in lets you pick a different account |
 | `Azure Pipelines: Select Organization` | Re-open the org picker (useful if you dismissed it or want to switch orgs) |
 | `Azure Pipelines: Refresh` | Manually refresh pipeline data |
 
@@ -107,7 +126,8 @@ Additional commands are available via right-click context menus on pipeline and 
 ### Authentication issues
 
 The extension uses VS Code's built-in Microsoft authentication provider. If you encounter issues:
-- Click **"Switch Account"** on the error notification to sign in with a different Microsoft account
+- **Getting a `401 Unauthorized` / `TF400813 ... is not authorized`?** VS Code silently signed you in with an account that lacks access to the organization. Run **"Azure Pipelines: Sign Out of Azure DevOps"**, then **"Azure Pipelines: Sign In to Azure DevOps"** — sign-in now always shows the account picker so you can select (or add) the correct account.
+- Click **"Try Different Account"** on the error notification to re-run sign-in with a fresh account picker
 - Use the command palette: **"Azure Pipelines: Sign In to Azure DevOps"** — this forces a fresh account picker even if a session exists
 - If you have multiple remotes on different Entra ID tenants, ensure you're signed in with the account that has access to the selected organization
 - You can also sign out via the **Accounts** menu in the VS Code status bar and sign in again
@@ -129,7 +149,7 @@ The extension respects Azure DevOps API rate limits automatically. If you see re
 - Only YAML pipelines are supported (Classic/GUI pipelines are not shown)
 - Azure DevOps Server (on-premises) is not supported
 - Multiple remotes on different Entra ID tenants require switching accounts via "Sign In to Azure DevOps" (forces fresh account picker)
-- Log viewing shows raw text without full ANSI 24-bit color support
+- Log viewing color-codes Azure DevOps `##[...]` command markers; raw ANSI escape sequences in tool output are stripped rather than rendered
 
 ## Contributing
 

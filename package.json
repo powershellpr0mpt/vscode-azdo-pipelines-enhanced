@@ -3,7 +3,7 @@
   "displayName": "Azure DevOps Pipelines Enhanced",
   "description": "Real-time Azure DevOps pipeline visibility in VS Code",
   "version": "1.0.0",
-  "publisher": "psp-devops",
+  "publisher": "robertprust",
   "license": "MIT",
   "icon": "resources/icon.png",
   "repository": {
@@ -77,12 +77,22 @@
         "view": "azdo-pipelines.welcome",
         "contents": "No Azure DevOps repositories detected in this workspace.\n\nOpen a folder containing a git repository with an Azure DevOps remote.",
         "when": "azdo-pipelines.signed-in && !azdo-pipelines.has-repos"
+      },
+      {
+        "view": "azdo-pipelines.current-branch",
+        "contents": "No pipeline runs for your current branch.\n\nThis view lists runs triggered from your checked-out branch. If your pipelines only run on the default branch (e.g. main), switch to that branch — or use the Pipelines view above to see all runs.",
+        "when": "azdo-pipelines.signed-in && azdo-pipelines.has-repos"
       }
     ],
     "commands": [
       {
         "command": "azdo-pipelines.sign-in",
         "title": "Sign In to Azure DevOps",
+        "category": "Azure Pipelines"
+      },
+      {
+        "command": "azdo-pipelines.sign-out",
+        "title": "Sign Out of Azure DevOps",
         "category": "Azure Pipelines"
       },
       {
@@ -172,6 +182,10 @@
         }
       ],
       "commandPalette": [
+        {
+          "command": "azdo-pipelines.sign-out",
+          "when": "azdo-pipelines.signed-in"
+        },
         {
           "command": "azdo-pipelines.open-in-browser",
           "when": "false"

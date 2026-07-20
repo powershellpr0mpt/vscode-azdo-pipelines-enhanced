@@ -2,7 +2,7 @@
   "name": "vscode-azdo-pipelines-enhanced",
   "displayName": "Azure DevOps Pipelines Enhanced",
   "description": "Real-time Azure DevOps pipeline visibility in VS Code",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "publisher": "robertprust",
   "license": "MIT",
   "icon": "resources/icon.png",

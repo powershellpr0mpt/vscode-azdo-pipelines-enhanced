@@ -107,7 +107,11 @@ export function parseAnsiLog(raw: string): LogLine[] {
     return [];
   }
 
-  const lines = raw.endsWith("\n") ? raw.slice(0, -1).split("\n") : raw.split("\n");
+  // Azure DevOps logs use Windows (CRLF) line endings. Split on "\n" and drop a
+  // trailing "\r" so each line matches VS Code's document line text (which excludes
+  // the terminator) — otherwise marker detection and decoration offsets break.
+  const body = raw.endsWith("\n") ? raw.slice(0, -1) : raw;
+  const lines = body.split("\n").map((line) => (line.endsWith("\r") ? line.slice(0, -1) : line));
   const result: LogLine[] = [];
   let currentStyle: AnsiStyle | undefined;
 

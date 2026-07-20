@@ -72,6 +72,20 @@ describe("parseAnsiLog", () => {
     expect(result[0].groupName).toBe("Build and Deploy Job");
     expect(result[1].groupEnd).toBe(true);
   });
+
+  it("handles Windows CRLF line endings (real Azure DevOps logs)", () => {
+    const result = parseAnsiLog(
+      "2026-07-18T19:39:02.35Z ##[section]Starting: Build\r\n2026-07-18T19:39:03.00Z ##[group]My Group\r\n"
+    );
+    // Section colored, marker stripped, trailing \r removed so offsets align.
+    expect(result[0].spans).toEqual([
+      { text: "2026-07-18T19:39:02.35Z ", style: undefined },
+      { text: "Starting: Build", style: { foreground: 6, bold: true } },
+    ]);
+    // Group detection must survive the CRLF terminator.
+    expect(result[1].groupStart).toBe(true);
+    expect(result[1].groupName).toBe("My Group");
+  });
 });
 
 describe("stripCommandMarkers", () => {

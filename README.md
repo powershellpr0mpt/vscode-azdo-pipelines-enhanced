@@ -71,7 +71,7 @@ Pipeline status refreshes automatically:
 
 ### Log Viewing
 
-Click any task step to open its log directly in a VS Code editor tab. Azure DevOps `##[section]`, `##[command]`, `##[warning]`, and `##[error]` markers are color-coded, `##[group]` blocks become collapsible sections, and the group headers populate the breadcrumb navigation.
+Click any task step to open its log directly in a VS Code editor tab. Azure DevOps `##[section]`, `##[command]`, `##[warning]`, and `##[error]` markers are color-coded. When a log contains `##[group]`/`##[endgroup]` markers, those blocks become collapsible sections and their headers populate the breadcrumb navigation — note that most per-step logs contain no groups, so folding only appears for steps that emit them (e.g. some setup/checkout tasks).
 
 ### Multi-Remote Support
 

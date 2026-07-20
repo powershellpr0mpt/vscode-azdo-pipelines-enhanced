@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - **"Sign Out of Azure DevOps" command** to disconnect the current account, stop polling, and reset the views — the next sign-in lets you choose a different account.
+- Unit tests for the authentication service covering the forced account picker, sign-out, and token acquisition.
 
 ## [1.0.0] - 2026-04-10
 

@@ -77,6 +77,11 @@
         "view": "azdo-pipelines.welcome",
         "contents": "No Azure DevOps repositories detected in this workspace.\n\nOpen a folder containing a git repository with an Azure DevOps remote.",
         "when": "azdo-pipelines.signed-in && !azdo-pipelines.has-repos"
+      },
+      {
+        "view": "azdo-pipelines.current-branch",
+        "contents": "No pipeline runs for your current branch.\n\nThis view lists runs triggered from your checked-out branch. If your pipelines only run on the default branch (e.g. main), switch to that branch — or use the Pipelines view above to see all runs.",
+        "when": "azdo-pipelines.signed-in && azdo-pipelines.has-repos"
       }
     ],
     "commands": [

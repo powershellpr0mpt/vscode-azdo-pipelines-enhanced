@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - **Sign-in now always shows the account picker.** Previously VS Code could silently reuse an existing Microsoft session, so an account without access to the organization got "stuck" with repeated `401 Unauthorized` (`TF400813`) errors and no prompt. Sign-in now uses `forceNewSession` to reliably surface the account picker.
+- **Log colors, collapsible groups, and breadcrumbs now work on real logs.** Azure DevOps stores logs with an ISO-8601 timestamp on every line and `##[...]` command markers (not ANSI escape codes), so the previous `^##[...]`-anchored matching never fired. Logs now color-code `##[section]`/`##[command]`/`##[warning]`/`##[error]`/`##[debug]` markers, fold `##[group]`/`##[endgroup]` blocks, and expose group headers in the breadcrumb — with the markers stripped from the displayed text.
 
 ### Added
 

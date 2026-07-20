@@ -7,22 +7,21 @@ Real-time Azure DevOps pipeline visibility directly in VS Code. Monitor your pip
 
 ## Screenshots
 
-> Replace these placeholders with real captures saved under `resources/screenshots/` using the exact file names below.
-
 ### Pipeline tree view
 ![Pipeline tree view](resources/screenshots/pipeline-tree-view.png)
 
-### Current branch view
-![Current branch view](resources/screenshots/current-branch-view.png)
+### Log viewing
+![Log viewing](resources/screenshots/log-view.png)
+
+### Pipeline actions
+Trigger, cancel, re-run, or open a run in the browser from the right-click menu:
+
+![Trigger a run](resources/screenshots/right-click-trigger-run.png)
+
+![Cancel a run](resources/screenshots/right-click-cancel-run.png)
 
 ### Status bar indicator
 ![Status bar indicator](resources/screenshots/status-bar.png)
-
-### Desktop notification
-![Desktop notification](resources/screenshots/notification.png)
-
-### Log viewing
-![Log viewing](resources/screenshots/log-view.png)
 
 ## Features
 
@@ -72,7 +71,7 @@ Pipeline status refreshes automatically:
 
 ### Log Viewing
 
-Click any task step to open its log directly in a VS Code editor tab with basic ANSI color support, collapsible sections, and breadcrumb navigation.
+Click any task step to open its log directly in a VS Code editor tab. Azure DevOps `##[section]`, `##[command]`, `##[warning]`, and `##[error]` markers are color-coded, `##[group]` blocks become collapsible sections, and the group headers populate the breadcrumb navigation.
 
 ### Multi-Remote Support
 
@@ -150,7 +149,7 @@ The extension respects Azure DevOps API rate limits automatically. If you see re
 - Only YAML pipelines are supported (Classic/GUI pipelines are not shown)
 - Azure DevOps Server (on-premises) is not supported
 - Multiple remotes on different Entra ID tenants require switching accounts via "Sign In to Azure DevOps" (forces fresh account picker)
-- Log viewing shows raw text without full ANSI 24-bit color support
+- Log viewing color-codes Azure DevOps `##[...]` command markers; raw ANSI escape sequences in tool output are stripped rather than rendered
 
 ## Contributing
 

@@ -408,11 +408,12 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   );
 
   const logSelector = { scheme: LOG_URI_SCHEME };
+  const getRawLog = (uri: string): string | undefined => rawLogCache.get(uri);
   context.subscriptions.push(
-    vscode.languages.registerFoldingRangeProvider(logSelector, new LogFoldingProvider())
+    vscode.languages.registerFoldingRangeProvider(logSelector, new LogFoldingProvider(getRawLog))
   );
   context.subscriptions.push(
-    vscode.languages.registerDocumentSymbolProvider(logSelector, new LogSymbolProvider())
+    vscode.languages.registerDocumentSymbolProvider(logSelector, new LogSymbolProvider(getRawLog))
   );
 
   context.subscriptions.push(

@@ -22,8 +22,39 @@ export interface LogLine {
 }
 
 const ANSI_REGEX = /\x1b\[([0-9;]*)m/g;
-const GROUP_START_REGEX = /^##\[group\](.*)/;
-const GROUP_END_REGEX = /^##\[endgroup\]/;
+
+// Azure DevOps stored logs don't use ANSI escape codes for structure — instead
+// every line is prefixed with an ISO-8601 timestamp and important lines carry a
+// "##[<kind>]" command marker (e.g. "2026-07-18T19:39:02.35Z ##[section]Starting...").
+// These markers drive both the colouring and the collapsible group folding.
+const MARKER_KINDS = "section|command|warning|error|debug|group|endgroup";
+const MARKER_DETECT = new RegExp(`##\\[(${MARKER_KINDS})\\](.*)$`);
+const MARKER_STRIP = new RegExp(`##\\[(?:${MARKER_KINDS})\\]`, "g");
+
+// Per-marker line colours, expressed against the shared 16-colour ANSI palette
+// used by the decoration provider (indices 0-7, plus 8-bit codes for greys).
+const MARKER_STYLES: Record<string, AnsiStyle> = {
+  section: { foreground: 6, bold: true }, // cyan, bold
+  group: { foreground: 6, bold: true }, // cyan, bold
+  command: { foreground: 4 }, // blue
+  warning: { foreground: 3 }, // yellow
+  error: { foreground: 1, bold: true }, // red, bold
+  debug: { foreground256: 245 }, // grey
+  endgroup: { foreground256: 245 }, // grey
+};
+
+function stripAnsiCodes(text: string): string {
+  return text.replace(/\x1b\[[0-9;]*m/g, "");
+}
+
+/**
+ * Remove Azure DevOps "##[<kind>]" command markers from log text, leaving the
+ * surrounding timestamp and message intact. The document content provider and
+ * the decoration parser must strip identically so character offsets stay aligned.
+ */
+export function stripCommandMarkers(text: string): string {
+  return text.replace(MARKER_STRIP, "");
+}
 
 function parseStyle(codes: number[]): Partial<AnsiStyle> {
   const style: AnsiStyle = {};
@@ -84,13 +115,32 @@ export function parseAnsiLog(raw: string): LogLine[] {
     const line = lines[i];
     const logLine: LogLine = { spans: [], lineNumber: i + 1 };
 
-    const groupStartMatch = line.match(GROUP_START_REGEX);
-    if (groupStartMatch) {
-      logLine.groupStart = true;
-      logLine.groupName = groupStartMatch[1];
-    }
-    if (GROUP_END_REGEX.test(line)) {
-      logLine.groupEnd = true;
+    // Azure DevOps command markers take precedence: they colour the whole
+    // message and drive group folding. They also reset any open ANSI style.
+    const markerMatch = line.match(MARKER_DETECT);
+    if (markerMatch) {
+      const kind = markerMatch[1];
+      const markerStyle = MARKER_STYLES[kind];
+      if (kind === "group") {
+        logLine.groupStart = true;
+        logLine.groupName = stripAnsiCodes(markerMatch[2]).trim();
+      } else if (kind === "endgroup") {
+        logLine.groupEnd = true;
+      }
+
+      const markerIndex = markerMatch.index ?? 0;
+      const prefix = stripAnsiCodes(line.slice(0, markerIndex));
+      const suffix = stripAnsiCodes(line.slice(markerIndex).replace(MARKER_STRIP, ""));
+      if (prefix) {
+        logLine.spans.push({ text: prefix, style: undefined });
+      }
+      if (suffix) {
+        logLine.spans.push({ text: suffix, style: markerStyle ? { ...markerStyle } : undefined });
+      }
+
+      currentStyle = undefined;
+      result.push(logLine);
+      continue;
     }
 
     let lastIndex = 0;

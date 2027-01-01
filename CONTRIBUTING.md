@@ -6,7 +6,7 @@ Thanks for your interest in contributing to Azure DevOps Pipelines Enhanced!
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) 20 or later
+- [Node.js](https://nodejs.org/) 22 or later
 - [VS Code](https://code.visualstudio.com/) 1.85.0 or later
 
 ### Setup

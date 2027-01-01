@@ -31,6 +31,7 @@ jobs:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
     permissions:
       contents: write
+      id-token: write # Trusted Publishing to the VS Marketplace
     steps:
       - uses: actions/checkout@v5
         with:
@@ -39,7 +40,7 @@ jobs:
 
       - uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
@@ -115,8 +116,6 @@ jobs:
 
       - name: Publish to VS Marketplace
         if: steps.bump.outputs.type != ''
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           VSIX_FILE=$(ls *.vsix)
-          npx @vscode/vsce publish --packagePath "$VSIX_FILE" --no-dependencies
+          npx @vscode/vsce publish --oidc --packagePath "$VSIX_FILE" --no-dependencies
